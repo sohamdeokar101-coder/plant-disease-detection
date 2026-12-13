@@ -44,3 +44,18 @@ ehthumbs.db
 Thumbs.db
 .vscode/
 .idea/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Secrets / local config
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs & OS files
+logs/*.log
+*.log

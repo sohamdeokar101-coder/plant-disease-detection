@@ -1,5 +1,8 @@
 # 🌿 Plant Disease Detection using Deep Learning
 
+[![CI](https://github.com/sohamdeokar101-coder/plant-disease-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/sohamdeokar101-coder/plant-disease-detection/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.10%2B-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+
 An optimized, lightweight Deep Learning project for crop leaf disease diagnosis and treatment recommendations built with **PyTorch**, **Torchvision**, **Streamlit**, and the **PlantVillage Kaggle Dataset**.
 
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
@@ -146,3 +149,15 @@ The optimized model weights will be saved to `models/plant_disease_model.pth`.
 This project is licensed under the MIT License - see the LICENSE file for details.
 # plant-disease-detection
 # plant-disease-detection
+
+---
+
+## 🧪 Development
+
+```bash
+pip install ruff pytest
+ruff check .      # lint
+ruff format .     # auto-format
+```
+
+Every push and pull request runs the same checks in GitHub Actions (`.github/workflows/ci.yml`).

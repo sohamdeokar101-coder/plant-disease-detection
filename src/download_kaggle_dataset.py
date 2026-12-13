@@ -3,11 +3,9 @@ Automated Kaggle Dataset Downloader & Preparer for PlantVillage.
 Allows fetching the full dataset directly using Kaggle API or kagglehub.
 """
 
-import os
-import sys
 import argparse
+import os
 import subprocess
-import zipfile
 
 KAGGLE_DATASET_ID = "emmarex/plantdisease"
 ALT_KAGGLE_DATASET_ID = "vipoooool/new-plant-diseases-dataset"
@@ -30,7 +28,7 @@ def check_kaggle_credentials():
 
 def download_dataset(output_dir: str = "dataset"):
     os.makedirs(output_dir, exist_ok=True)
-    
+
     if not check_kaggle_credentials():
         print("Alternatively, download the PlantVillage dataset manually from:")
         print(f"👉 https://www.kaggle.com/datasets/{ALT_KAGGLE_DATASET_ID}")
@@ -40,8 +38,17 @@ def download_dataset(output_dir: str = "dataset"):
     print(f"⬇️ Downloading dataset '{KAGGLE_DATASET_ID}' from Kaggle...")
     try:
         subprocess.run(
-            ["kaggle", "datasets", "download", "-d", KAGGLE_DATASET_ID, "-p", output_dir, "--unzip"],
-            check=True
+            [
+                "kaggle",
+                "datasets",
+                "download",
+                "-d",
+                KAGGLE_DATASET_ID,
+                "-p",
+                output_dir,
+                "--unzip",
+            ],
+            check=True,
         )
         print(f"✅ Successfully downloaded and extracted dataset to '{output_dir}'.")
         return True
@@ -54,5 +61,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Download PlantVillage dataset from Kaggle")
     parser.add_argument("--output_dir", type=str, default="dataset", help="Output directory path")
     args = parser.parse_args()
-    
+
     download_dataset(args.output_dir)

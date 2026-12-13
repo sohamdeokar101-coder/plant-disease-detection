@@ -13,31 +13,35 @@ Supports dataset directory structure formatted in standard ImageFolder:
 import argparse
 import os
 import time
+
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 
-from src.classes import CLASS_NAMES
 from src.model import build_model
 
 
 def get_data_loaders(data_dir: str, batch_size: int = 32, num_workers: int = 2):
-    train_transform = transforms.Compose([
-        transforms.RandomResizedCrop(224, scale=(0.8, 1.0)),
-        transforms.RandomHorizontalFlip(),
-        transforms.RandomRotation(15),
-        transforms.ColorJitter(brightness=0.2, contrast=0.2),
-        transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-    ])
+    train_transform = transforms.Compose(
+        [
+            transforms.RandomResizedCrop(224, scale=(0.8, 1.0)),
+            transforms.RandomHorizontalFlip(),
+            transforms.RandomRotation(15),
+            transforms.ColorJitter(brightness=0.2, contrast=0.2),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+        ]
+    )
 
-    val_transform = transforms.Compose([
-        transforms.Resize(256),
-        transforms.CenterCrop(224),
-        transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-    ])
+    val_transform = transforms.Compose(
+        [
+            transforms.Resize(256),
+            transforms.CenterCrop(224),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
+        ]
+    )
 
     train_path = os.path.join(data_dir, "train")
     val_path = os.path.join(data_dir, "val")
@@ -46,16 +50,38 @@ def get_data_loaders(data_dir: str, batch_size: int = 32, num_workers: int = 2):
         raise FileNotFoundError(f"Missing training directory: {train_path}")
 
     train_dataset = datasets.ImageFolder(train_path, transform=train_transform)
-    val_dataset = datasets.ImageFolder(val_path, transform=val_transform) if os.path.exists(val_path) else None
+    val_dataset = (
+        datasets.ImageFolder(val_path, transform=val_transform)
+        if os.path.exists(val_path)
+        else None
+    )
 
-    train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=num_workers)
-    val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers) if val_dataset else None
+    train_loader = DataLoader(
+        train_dataset, batch_size=batch_size, shuffle=True, num_workers=num_workers
+    )
+    val_loader = (
+        DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=num_workers)
+        if val_dataset
+        else None
+    )
 
     return train_loader, val_loader, train_dataset.classes
 
 
-def train(data_dir: str, epochs: int = 5, batch_size: int = 32, lr: float = 1e-3, output_model: str = "models/plant_disease_model.pth"):
-    device = torch.device("mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
+def train(
+    data_dir: str,
+    epochs: int = 5,
+    batch_size: int = 32,
+    lr: float = 1e-3,
+    output_model: str = "models/plant_disease_model.pth",
+):
+    device = torch.device(
+        "mps"
+        if torch.backends.mps.is_available()
+        else "cuda"
+        if torch.cuda.is_available()
+        else "cpu"
+    )
     print(f"Training on device: {device}")
 
     train_loader, val_loader, detected_classes = get_data_loaders(data_dir, batch_size=batch_size)
@@ -112,7 +138,10 @@ def train(data_dir: str, epochs: int = 5, batch_size: int = 32, lr: float = 1e-3
             val_acc = (val_correct / val_total) * 100 if val_total > 0 else 0
 
         elapsed = time.time() - start_time
-        print(f"Epoch [{epoch+1}/{epochs}] ({elapsed:.1f}s) - Loss: {epoch_loss:.4f} - Train Acc: {train_acc:.2f}%" + (f" - Val Acc: {val_acc:.2f}%" if val_loader else ""))
+        print(
+            f"Epoch [{epoch + 1}/{epochs}] ({elapsed:.1f}s) - Loss: {epoch_loss:.4f} - Train Acc: {train_acc:.2f}%"
+            + (f" - Val Acc: {val_acc:.2f}%" if val_loader else "")
+        )
 
         target_acc = val_acc if val_loader else train_acc
         if target_acc >= best_acc:
@@ -125,11 +154,27 @@ def train(data_dir: str, epochs: int = 5, batch_size: int = 32, lr: float = 1e-3
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train lightweight plant disease classifier")
-    parser.add_argument("--data_dir", type=str, required=True, help="Path to dataset root containing train/ and optional val/")
+    parser.add_argument(
+        "--data_dir",
+        type=str,
+        required=True,
+        help="Path to dataset root containing train/ and optional val/",
+    )
     parser.add_argument("--epochs", type=int, default=5, help="Number of training epochs")
     parser.add_argument("--batch_size", type=int, default=32, help="Batch size")
     parser.add_argument("--lr", type=float, default=1e-3, help="Learning rate")
-    parser.add_argument("--output", type=str, default="models/plant_disease_model.pth", help="Target model file path")
+    parser.add_argument(
+        "--output",
+        type=str,
+        default="models/plant_disease_model.pth",
+        help="Target model file path",
+    )
     args = parser.parse_args()
 
-    train(args.data_dir, epochs=args.epochs, batch_size=args.batch_size, lr=args.lr, output_model=args.output)
+    train(
+        args.data_dir,
+        epochs=args.epochs,
+        batch_size=args.batch_size,
+        lr=args.lr,
+        output_model=args.output,
+    )

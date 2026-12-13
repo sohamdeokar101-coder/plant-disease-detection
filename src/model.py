@@ -12,11 +12,11 @@ from torchvision import models
 def build_model(num_classes: int = 25, pretrained: bool = True) -> nn.Module:
     """
     Builds a MobileNetV3-Small architecture customized for leaf disease diagnosis.
-    
+
     Args:
         num_classes (int): Number of target disease & healthy classes.
         pretrained (bool): Load ImageNet pre-trained weights for transfer learning.
-    
+
     Returns:
         nn.Module: Configured PyTorch model ready for training or evaluation.
     """
@@ -29,9 +29,7 @@ def build_model(num_classes: int = 25, pretrained: bool = True) -> nn.Module:
     # (2): Dropout(p=0.2)
     # (3): Linear(in_features=1024, out_features=1000)
     in_features = model.classifier[3].in_features
-    model.classifier[3] = nn.Sequential(
-        nn.Linear(in_features, num_classes)
-    )
+    model.classifier[3] = nn.Sequential(nn.Linear(in_features, num_classes))
 
     return model
 
